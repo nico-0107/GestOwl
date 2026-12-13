@@ -16,7 +16,7 @@ export const ConfigurationTemplate = () => {
   const resetAll = () => {
     Swal.fire({
       title: '¿Estás seguro que deseas eliminar todo?',
-      text: "¡No podrás revertir esta acción!",
+      text: 'Se eliminarán todas tus categorías y movimientos. Esta acción es irreversible.',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#d33',
@@ -71,8 +71,7 @@ export const ConfigurationTemplate = () => {
             <CardAbvertencia
               icono={TriangleAlert}
               title='Atención: Acción Irreversible'
-              descrip='Al ejecutar esta acción, *se eliminarán permanentemente* todos tus registros de movimientos y categorías.
-                        También se restablecerán los *saldos acumulados* de todas tus cuentas a cero.'
+              descrip='Se eliminarán permanentemente todas tus categorías y sus movimientos.'
               nameBtn='Resetear'
               imagen={
                 <img src={Img.buho} alt="" className='w-full h-full object-contain ' />

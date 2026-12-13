@@ -6,7 +6,8 @@ export const getChats = async (userId) => {
         .from('Chats') 
         .select('*')
         .eq('usuario_id', userId)
-        .order('create_at', { ascending: true }); // Ordena del más viejo al más nuevo
+        .order('create_at', { ascending: true })
+        .order('id', { ascending: true });
 
     if (error) {
         throw error;

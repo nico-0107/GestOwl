@@ -1,5 +1,5 @@
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import EmojiPicker from 'emoji-picker-react'
 import { CirclePicker } from 'react-color'
 import { useEffect, useState } from 'react';
@@ -10,8 +10,6 @@ import { InputError } from '../../molecula/InputError';
 import { BotonPrimary } from '../../atomo/BotonPrimary';
 
 export const CategoryRegister = ({ onClose, tipo, accion, insertar, editar, dataSelect }) => {
-    const [icono, setIcono] = useState('📝');
-    const [color, setColor] = useState("#000000");
     const [isOpen, setisOpen] = useState(false);
     const { user } = useAuth();
 
@@ -19,7 +17,7 @@ export const CategoryRegister = ({ onClose, tipo, accion, insertar, editar, data
         register,
         handleSubmit,
         formState: { errors },
-        watch,
+        control,
         setValue,
         reset
     } = useForm({
@@ -29,10 +27,10 @@ export const CategoryRegister = ({ onClose, tipo, accion, insertar, editar, data
             icono: '📝'
         }
     })
+    const [color, icono] = useWatch({ control, name: ['color', 'icono'] });
 
     const handleColor = (color) => {
         const nuevoColor = color.hex;
-        setColor(nuevoColor);
         setValue("color", nuevoColor, {
             shouldValidate: true,
             shouldDirty: true
@@ -40,20 +38,13 @@ export const CategoryRegister = ({ onClose, tipo, accion, insertar, editar, data
     };
 
     const onEmojiClick = (emojiData) => {
-        setIcono(emojiData.emoji);
         setValue("icono", emojiData.emoji); // Actualiza react-hook-form
         setisOpen(false); // Opcional: cierra el picker al elegir
     };
 
     const onSubmit = handleSubmit((data) => {
-        console.log('ESTO ES MI DATA')
         if (accion === 'Editar') {
-            const dataFinal = {
-                ...dataSelect,
-                ...data
-            };
-
-            editar({ id: dataSelect.id, data: dataFinal }, {
+            editar({ id: dataSelect.id, data }, {
                 onSuccess: () => {
                     Swal.fire(
                         '¡Editado!',
@@ -95,11 +86,6 @@ export const CategoryRegister = ({ onClose, tipo, accion, insertar, editar, data
 
     useEffect(() => {
         if (accion === 'Editar' && dataSelect) {
-            // 1. Actualizamos los estados que controlan la vista (Picker de color e icono)
-            setIcono(dataSelect.icono || '📝');
-            setColor(dataSelect.color || '#000000');
-
-            // 2. Llenamos todo el formulario de un solo golpe
             reset({
                 descrip: dataSelect.descrip,
                 color: dataSelect.color,
@@ -166,7 +152,7 @@ export const CategoryRegister = ({ onClose, tipo, accion, insertar, editar, data
                                     required: "Color obligatoria",
                                 }}
                             />
-                            <CirclePicker color={color} onChange={handleColor} />
+                            <CirclePicker color={color || '#000000'} onChange={handleColor} />
                             <InputError errors={errors} name='color' />
                         </div>
 
@@ -179,7 +165,7 @@ export const CategoryRegister = ({ onClose, tipo, accion, insertar, editar, data
                                     onClick={() => setisOpen(!isOpen)}
                                     className='text-4xl cursor-pointer border-none  transition-transform duration-200 hover:scale-105'
                                 >
-                                    {watch('icono')}
+                                    {icono}
                                 </button>
 
                                 <Input

@@ -6,7 +6,6 @@ import { useMotionStore } from '../../store/MotionStore';
 import { useCategoryQuery } from '../../hook/useCategoryQuery';
 import { useMotionQuery } from '../../hook/useMotionQuery';
 import { useCuentaQuery } from '../../hook/useCuentaQuery';
-import { Spinner } from '../atomo/Spinner';
 import { GridPlantilla } from './plantillas/GridPlantilla';
 import { Header } from '../organismo/Header';
 import { MotionSelector } from '../organismo/MotionSelector';
@@ -24,13 +23,14 @@ export const MotionTemplate = () => {
     const [modalEditOpen, setModalEditOpen] = useState(false);
 
     const { motionTipo, setMotionTipo, motionSelect, setMotionSelect } = useMotionStore()
-    const { categorias } = useCategoryQuery(motionTipo.tipo)
+    const { categorias, isLoading: isLoadingCategorias, isError: isErrorCategorias } = useCategoryQuery(motionTipo.tipo)
     const {
         motion,
         insertar,
         eliminar,
         actualizar,
-        isLoading,
+        isLoadingMotion,
+        isError,
         totalPagadosRecibidos,
         totalPendientes,
         totalGeneral
@@ -81,7 +81,10 @@ export const MotionTemplate = () => {
                                 value={motionTipo}
                                 icon={Plus}
                                 onAction={() => {
-                                    if (categorias.length === 0) {
+                                    if (isLoadingCategorias || isLoadingCuenta) return;
+                                    if (isErrorCategorias || !cuenta) {
+                                        Swal.fire('Error', 'No se pudieron cargar la cuenta o las categorías.', 'error');
+                                    } else if (!categorias?.length) {
                                         Swal.fire({
                                             title: '¡Atención!',
                                             text: 'Debes registrar al menos una categoría antes de crear un movimiento.',
@@ -170,9 +173,10 @@ export const MotionTemplate = () => {
                             </div>
                         </div>
                         <div className="w-full overflow-x-auto rounded-2xl border border-borde-ui bg-bg-primary shadow-sm sidebar-scroll">
+                            {isError && <p role="alert" className="p-3 text-red-500">No se pudieron cargar los movimientos.</p>}
                             <MotionTabla
                                 data={dataFiltrada} //cada se supone q deberia mandar la data filtrada o el motion normal
-                                isLoading={isLoading || isLoadingCuenta}
+                                isLoading={isLoadingMotion}
                                 eliminar={eliminar}
                                 setModalEditOpen={setModalEditOpen}
                                 setMotionSelect={setMotionSelect}

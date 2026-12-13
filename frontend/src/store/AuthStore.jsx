@@ -5,17 +5,13 @@ import { supabase } from '../supabase/cliente'
 export const useAuthStore = create((set) => ({
     isAuth: false,
     signInWithGoogle: async () => {
-        try {
-            await supabase.auth.signInWithOAuth({
-                provider: 'google',
-                options: {
-                    redirectTo: `${window.location.origin}/home`
-                }
-            })
-
-        } catch (err) {
-            console.error(err)
-        }
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: `${window.location.origin}/home`
+            }
+        })
+        if (error) throw error
     },
 
     signOut: async () => {

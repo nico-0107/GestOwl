@@ -28,9 +28,9 @@ La aplicación está construida sobre un conjunto de tecnologías modernas de al
    - **Supabase**: Base de datos Postgres en la nube, autenticación e infraestructura en tiempo real.
    - **pgvector**: Extensión de Supabase para almacenar y comparar embeddings directamente en Postgres.
 5. **Inteligencia Artificial**:
-   - **@google/generative-ai**: Integración con modelos Gemini.
-   - **`gemini-embedding-001`**: Para generar vectores representativos de las transacciones financieras del usuario.
-   - **`gemini-2.5-flash`**: Modelo de lenguaje ultra-rápido para procesar el contexto y formular respuestas empáticas en el chat del asistente.
+   - **`@google/genai`** para llamar a la API de Gemini.
+   - **`gemini-embedding-001`** genera vectores de 3072 dimensiones para movimientos y preguntas.
+   - **`VITE_GEMINI_MODEL`** selecciona el modelo de chat. La configuración de demo usa `gemini-3.5-flash-lite` y el código conserva `gemini-2.5-flash` como fallback.
 
 ---
 

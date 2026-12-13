@@ -12,9 +12,10 @@ import { Barras } from './graficas/Barras';
 export const Tab = () => {
     const [activeTab, setActiveTab] = useState(0);
     const { motionTipo } = useMotionStore()
-    const { reportMotion, isLoadingMotion } = useMotionQuery(motionTipo.tipo)
+    const { reportMotion, isLoadingReportMotion, isErrorReportMotion } = useMotionQuery(motionTipo.tipo)
 
-    if (isLoadingMotion) return <Spinner />
+    if (isLoadingReportMotion) return <Spinner />
+    if (isErrorReportMotion) return <EmptyState text='No se pudieron cargar los reportes' />
 
     const labels = reportMotion.map(item => item.descrip)
     const data = reportMotion.map(item => item.total)

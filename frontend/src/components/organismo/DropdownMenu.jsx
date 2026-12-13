@@ -31,7 +31,7 @@ export const DropdownMenu = ({
         };
 
 
-    }, []);
+    }, [efecto]);
 
     const handleItemClick = async (ele) => {
         if (onAction) {

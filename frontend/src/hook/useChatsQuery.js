@@ -18,13 +18,7 @@ export const useChatsQuery = () => {
 
     const insertMutation = useMutation({
         mutationFn: (newChat) => insertChat(newChat),
-        onSuccess: () => {
-            // 🔥 CORRECTO: Invalida y refresca la caché de este chat específico de inmediato
-            queryClient.invalidateQueries({ queryKey: queryKey });
-        },
-        onError: (error) => {
-            console.error("Error al enviar el mensaje:", error.message);
-        }
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
     });
 
     return {
@@ -34,7 +28,7 @@ export const useChatsQuery = () => {
         errorChats: chatsQuery.error,
 
         // Exponemos la función de mutación y estados útiles de carga para la UI
-        insertarMensajes: insertMutation.mutate,
+        insertarMensajes: insertMutation.mutateAsync,
         isSending: insertMutation.isPending
     };
 };

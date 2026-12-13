@@ -6,6 +6,12 @@ import { deleteCategoria, deleteCategoriaAll, getCategorias, insertCategoria, up
 export const useCategoryQuery = (tipo) => {
     const { user: authUser } = useAuth();
     const queryClient = useQueryClient();
+    const invalidarCategorias = () => queryClient.invalidateQueries({ queryKey: ['categoria', authUser?.id] });
+    const invalidarCategoriasYMovimientos = () => Promise.all([
+        invalidarCategorias(),
+        queryClient.invalidateQueries({ queryKey: ['motion', authUser?.id] }),
+        queryClient.invalidateQueries({ queryKey: ['reportMotion', authUser?.id] }),
+    ]);
 
     // --- Query: Obtener Categorías ---
     const queryCategorias = useQuery({
@@ -17,35 +23,26 @@ export const useCategoryQuery = (tipo) => {
     // --- Mutation: Insertar ---
     const insertMutation = useMutation({
         mutationFn: (newCategoria) => insertCategoria(newCategoria),
-        onSuccess: () => {
-            // Invalida solo las categorías de este usuario y tipo
-            queryClient.invalidateQueries({ queryKey: ['categoria', authUser?.id] });
-        }
+        onSuccess: invalidarCategorias,
     });
 
     // --- Mutation: Actualizar ---
     // Importante: mutationFn solo recibe UN argumento. Si necesitas pasar id y data, úsalos en un objeto.
     const updateMutation = useMutation({
         mutationFn: ({ id, data }) => updateCategoria(id, data),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['categoria', authUser?.id] });
-        }
+        onSuccess: invalidarCategoriasYMovimientos,
     });
 
     // --- Mutation: Eliminar ---
     const deleteMutation = useMutation({
         mutationFn: (id) => deleteCategoria(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['categoria', authUser?.id] });
-        }
+        onSuccess: invalidarCategoriasYMovimientos,
     });
 
     // --- Mutation: Eliminar todas las categorias ---
     const deleteAllMutation = useMutation({
         mutationFn: (idUserAuth) => deleteCategoriaAll(idUserAuth),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['categoria', authUser?.id] });
-        }
+        onSuccess: invalidarCategoriasYMovimientos,
     });
 
     return {

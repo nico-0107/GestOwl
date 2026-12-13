@@ -22,7 +22,7 @@ export const CategoryTabla = ({
     const handleDelete = (row) => {
         Swal.fire({
             title: '¿Estás seguro?',
-            text: "¡No podrás revertir esta acción!",
+            text: 'Se eliminarán la categoría y todos sus movimientos. Esta acción es irreversible.',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',

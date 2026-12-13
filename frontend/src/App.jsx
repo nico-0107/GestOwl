@@ -8,12 +8,8 @@ import { useAuth } from "./hook/useAuth"
 
 
 function App() {
-  const { session, loading: authLoading } = useAuth() // Traemos la sesión aquí también
-
-  const { data, isLoading: userLoading } = useUserQuery({
-    // 1. IMPORTANTE: Solo busca el usuario en la BD si existe una sesión activa
-    enabled: !!session
-  })
+  const { session } = useAuth()
+  const { data, isLoading: userLoading } = useUserQuery()
   const { setTheme } = useTheme()
 
   useEffect(() => {
@@ -24,7 +20,7 @@ function App() {
     } else if (data.tema === '1') {
       setTheme('light')
     }
-  }, [data])
+  }, [data, setTheme])
   
   if (session && userLoading) {
     return (

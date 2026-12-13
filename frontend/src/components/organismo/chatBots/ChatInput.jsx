@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 const MIN_HEIGHT = 24
 const MAX_HEIGHT = 120
-const SINGLE_LINE_HEIGHT = 44
 
 function IconSend() {
   return (
@@ -12,9 +11,8 @@ function IconSend() {
   )
 }
 
-export function ChatInput({ value, onChange, onSend, placeholder = 'Escribe un mensaje…' }) {
+export function ChatInput({ value, onChange, onSend, disabled, placeholder = 'Escribe un mensaje…' }) {
   const textareaRef = useRef(null)
-  const [expanded, setExpanded] = useState(false)
 
   useEffect(() => {
     const ta = textareaRef.current
@@ -24,7 +22,6 @@ export function ChatInput({ value, onChange, onSend, placeholder = 'Escribe un m
     const next = Math.min(Math.max(ta.scrollHeight, MIN_HEIGHT), MAX_HEIGHT)
     ta.style.height = `${next}px`
     ta.style.overflowY = ta.scrollHeight > MAX_HEIGHT ? 'auto' : 'hidden'
-    setExpanded(next > SINGLE_LINE_HEIGHT || value.includes('\n'))
   }, [value])
 
   function handleKeyDown(e) {
@@ -37,12 +34,7 @@ export function ChatInput({ value, onChange, onSend, placeholder = 'Escribe un m
   return (
     <div className="shrink-0 bg-linear-to-t from-bg-primary from-40% to-transparent px-4 pt-3 pb-5">
       <div className="mx-auto w-full max-w-3xl ">
-        <div
-          className={[
-            'flex gap-1.5 rounded-3xl border border-borde-ui bg-bg-tertiary px-2 py-1.5 shadow-lg transition-[border-color,box-shadow] focus-within:border-bg-azul2 focus-within:shadow-focus',
-            expanded ? 'items-end' : 'items-center',
-          ].join(' ')}
-        >
+        <div className="flex items-end gap-1.5 rounded-3xl border border-borde-ui bg-bg-tertiary px-2 py-1.5 shadow-lg transition-[border-color,box-shadow] focus-within:border-bg-azul2 focus-within:shadow-focus">
           <textarea
             ref={textareaRef}
             rows={1}
@@ -50,6 +42,7 @@ export function ChatInput({ value, onChange, onSend, placeholder = 'Escribe un m
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={handleKeyDown}
+            disabled={disabled}
             placeholder={placeholder}
             autoComplete="off"
             aria-label="Mensaje para el asistente"
@@ -58,7 +51,7 @@ export function ChatInput({ value, onChange, onSend, placeholder = 'Escribe un m
             type="button"
             className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-bg-azul2 text-white shadow-button transition-colors hover:bg-bg-azul3 disabled:cursor-not-allowed disabled:opacity-45"
             onClick={onSend}
-            disabled={!value.trim()}
+            disabled={disabled || !value.trim()}
             aria-label="Enviar mensaje"
             title="Enviar"
           >

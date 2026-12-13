@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import dayjs from 'dayjs'
 import Swal from 'sweetalert2'
 import { Switch } from '@mui/material'
 import { Input } from '../../molecula/Input'
 import { InputError } from '../../molecula/InputError'
 import { MotionCategoriaSelector } from '../MotionCategoriaSelector'
 import { BotonPrimary } from '../../atomo/BotonPrimary'
-
-import { GoogleGenerativeAI } from '@google/generative-ai';
-const GEMINI_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+import { generarEmbedding } from '../../../services/geminiService'
 
 export const MotionRegister = ({
     onClose,
@@ -21,7 +20,7 @@ export const MotionRegister = ({
     categorias
 }) => {
     const [estado, setEstado] = useState(accion === 'Editar' ? dataSelect.estado === '1' : false);
-    const [categoryMostrar, setCategoryMostrar] = useState(accion === 'Editar' ? categorias.find((c) => (c.id === dataSelect.id_categoria)) : (categorias?.[0]));
+    const [categoryMostrar, setCategoryMostrar] = useState(accion === 'Editar' ? categorias?.find(c => c.id === dataSelect.id_categoria) : categorias?.[0]);
     const [cargandoIA, setCargandoIA] = useState(false);
     const {
         register,
@@ -34,7 +33,7 @@ export const MotionRegister = ({
             monto: 0,
             tipo,
             estado: '0',
-            fecha: new Date().toISOString().split('T')[0],
+            fecha: dayjs().format('YYYY-MM-DD'),
             descrip: '',
             id_categoria: categorias?.[0]?.id,
             id_cuenta: cuenta?.id
@@ -49,24 +48,14 @@ export const MotionRegister = ({
 
     const obtenerEmbedding = async (tipoMovimiento, idCategoria, descripcion) => {
         try {
-            const categoriaObj = categorias.find(c => Number(c.id) === Number(idCategoria));
+            const categoriaObj = categorias?.find(c => Number(c.id) === Number(idCategoria));
             const nombreCategoria = categoriaObj ? categoriaObj.descrip : 'General';
             const textoParaVector = `${tipoMovimiento === 'i' ? 'Ingreso' : 'Gasto'} - ${nombreCategoria} - ${descripcion || 'Sin descripción'}`;
 
-            const genAI = new GoogleGenerativeAI(GEMINI_KEY);
-            const model = genAI.getGenerativeModel({ model: "gemini-embedding-001" }); // ← este
-
-            const result = await model.embedContent(textoParaVector);
-            console.log("¡Vector generado!", result.embedding.values);
-            return result.embedding.values;
+            return await generarEmbedding(textoParaVector);
 
         } catch (error) {
-            console.error("Error crítico con Gemini:", error);
-            Swal.fire({
-                icon: 'warning',
-                title: 'Aviso del Asistente IA',
-                text: `No se pudo generar el vector: ${error.message}`,
-            });
+            console.error('No se pudo indexar el movimiento:', error.message);
             return null;
         }
     };
@@ -74,34 +63,31 @@ export const MotionRegister = ({
     const onSubmit = handleSubmit(async (data) => {
         setCargandoIA(true);
 
-        // 🚀 IA: Calculamos el vector antes de guardar en Supabase
         const vectorEmbedding = await obtenerEmbedding(data.tipo, data.id_categoria, data.descrip);
+        const dataFinal = {
+            tipo: data.tipo,
+            estado: data.estado,
+            fecha: data.fecha,
+            descrip: data.descrip,
+            valor: Number(data.monto),
+            id_categoria: data.id_categoria,
+            id_cuenta: data.id_cuenta,
+            embedding: vectorEmbedding ? JSON.stringify(vectorEmbedding) : null,
+        };
+
+        const avisarGuardado = (titulo, mensaje) => {
+            if (vectorEmbedding) {
+                Swal.fire(titulo, mensaje, 'success');
+            } else {
+                Swal.fire(titulo, `${mensaje} El asistente podrá encontrarlo cuando se vuelva a guardar con Gemini disponible.`, 'warning');
+            }
+        };
 
         if (accion === 'Editar') {
-            const dataFinal = {
-                // 1. Mantenemos el ID (obligatorio para editar)
-                id: dataSelect.id,
-
-                // 2. Mapeamos los nombres del formulario a los de la BD
-                valor: Number(data.monto),       // 'monto' en form -> 'valor' en BD
-                id_categoria: Number(data.id_categoria),
-                id_cuenta: Number(data.id_cuenta),
-
-                // 3. El resto de campos que se llaman igual
-                tipo: data.tipo,
-                estado: data.estado,
-                fecha: data.fecha,
-                descrip: data.descrip,
-                embedding: vectorEmbedding
-            };
-
             editar({ idMotion: dataSelect.id, newData: dataFinal }, {
                 onSuccess: () => {
-                    Swal.fire(
-                        '¡Editado!',
-                        'El registro se modifico exitosamente.',
-                        'success'
-                    );
+                    avisarGuardado('¡Editado!', 'El movimiento se actualizó.');
+                    onClose();
                 },
                 onError: () => {
                     Swal.fire('Error', 'No se pudo actualizar datos', 'error')
@@ -110,21 +96,9 @@ export const MotionRegister = ({
             })
 
         } else {
-            const dataFinal = {
-                tipo: data.tipo,
-                estado: data.estado,
-                fecha: data.fecha,
-                descrip: data.descrip,
-                valor: Number(data.monto),
-                id_categoria: Number(data.id_categoria),
-                id_cuenta: Number(data.id_cuenta),
-                embedding: vectorEmbedding
-            };
-            console.log("insertando movimiento: ", dataFinal)
             insertar(dataFinal, {
                 onSuccess: () => {
-                    Swal.fire('¡Guardado!', 'El registro se creó con éxito.', 'success');
-                    reset();
+                    avisarGuardado('¡Guardado!', 'El movimiento se registró.');
                     onClose();
                 },
                 onError: (error) => {
@@ -145,7 +119,7 @@ export const MotionRegister = ({
                 fecha: dataSelect.fecha,
                 descrip: dataSelect.descrip,
                 id_categoria: dataSelect.id_categoria,
-                id_cuenta: cuenta?.id
+                id_cuenta: dataSelect.id_cuenta
             });
         }
     }, [accion, dataSelect, reset]);
@@ -182,6 +156,7 @@ export const MotionRegister = ({
                                 isReadOnly={false}
                                 register={register}
                                 name='monto'
+                                step='0.01'
                                 rules={{
                                     required: "Monto obligatorio",
                                     Number: "El campo es de tipo númerico"

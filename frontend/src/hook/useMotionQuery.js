@@ -12,7 +12,7 @@ export const useMotionQuery = (tipo) => {
 
     // --- Query: Obtener Motion---
     const queryMotion = useQuery({
-        queryKey: ['motion', year, month.id, authUser?.id, tipo],
+        queryKey: ['motion', authUser?.id, year, month.id, tipo],
         queryFn: () => getMotionMonthYear({
             year,
             month: month.id,
@@ -23,7 +23,7 @@ export const useMotionQuery = (tipo) => {
     });
 
     const queryReportMotion = useQuery({
-        queryKey: ['reportMotion', year, month.id, authUser?.id, tipo],
+        queryKey: ['reportMotion', authUser?.id, year, month.id, tipo],
         queryFn: () => getReportMotionMonthYear({
             year,
             month: month.id,
@@ -34,8 +34,8 @@ export const useMotionQuery = (tipo) => {
     });
 
     const invalidateAll = () => {
-        queryClient.invalidateQueries({ queryKey: ['motion', year, month.id] });
-        queryClient.invalidateQueries({ queryKey: ['Reportmotion', year, month.id] });
+        queryClient.invalidateQueries({ queryKey: ['motion', authUser?.id] });
+        queryClient.invalidateQueries({ queryKey: ['reportMotion', authUser?.id] });
     };
 
     // --- Mutation: Insertar ---
@@ -81,12 +81,14 @@ export const useMotionQuery = (tipo) => {
     return {
         // Datos y estados de la consulta
         motion: queryMotion.data,
-        isLoadingMotion: queryMotion.isLoading || queryReportMotion.isLoading,
+        isLoadingMotion: queryMotion.isLoading,
         isError: queryMotion.isError,
         refetch: queryMotion.refetch,
 
         //reportes
-        reportMotion: queryReportMotion.data,
+        reportMotion: queryReportMotion.data ?? [],
+        isLoadingReportMotion: queryReportMotion.isLoading,
+        isErrorReportMotion: queryReportMotion.isError,
 
         insertar: insertMutation.mutate,
         eliminar: deleteMutation.mutate,
