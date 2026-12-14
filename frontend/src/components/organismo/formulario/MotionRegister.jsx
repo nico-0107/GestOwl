@@ -17,11 +17,22 @@ export const MotionRegister = ({
     editar,
     dataSelect,
     cuenta,
-    categorias
+    categorias,
+    categoriaInicial,
+    cargandoDatos
 }) => {
+    const categoriaPorDefecto = categoriaInicial ?? categorias?.[0];
     const [estado, setEstado] = useState(accion === 'Editar' ? dataSelect.estado === '1' : false);
-    const [categoryMostrar, setCategoryMostrar] = useState(accion === 'Editar' ? categorias?.find(c => c.id === dataSelect.id_categoria) : categorias?.[0]);
+    const [categoryMostrar, setCategoryMostrar] = useState(accion === 'Editar' ? categorias?.find(c => c.id === dataSelect.id_categoria) : categoriaPorDefecto);
     const [cargandoIA, setCargandoIA] = useState(false);
+    const preparandoRegistro = Boolean(categoriaInicial && cargandoDatos);
+    let errorRegistro;
+    if (categoriaInicial && !preparandoRegistro) {
+        if (!cuenta) errorRegistro = 'No se pudo cargar tu cuenta.';
+        else if (!categorias?.some(c => c.id === categoryMostrar?.id)) {
+            errorRegistro = 'La categoría no está disponible. Elige otra categoría.';
+        }
+    }
     const {
         register,
         handleSubmit,
@@ -35,7 +46,7 @@ export const MotionRegister = ({
             estado: '0',
             fecha: dayjs().format('YYYY-MM-DD'),
             descrip: '',
-            id_categoria: categorias?.[0]?.id,
+            id_categoria: categoriaPorDefecto?.id,
             id_cuenta: cuenta?.id
         }
     })
@@ -61,6 +72,7 @@ export const MotionRegister = ({
     };
 
     const onSubmit = handleSubmit(async (data) => {
+        if (preparandoRegistro || errorRegistro) return;
         setCargandoIA(true);
 
         const vectorEmbedding = await obtenerEmbedding(data.tipo, data.id_categoria, data.descrip);
@@ -71,7 +83,7 @@ export const MotionRegister = ({
             descrip: data.descrip,
             valor: Number(data.monto),
             id_categoria: data.id_categoria,
-            id_cuenta: data.id_cuenta,
+            id_cuenta: data.id_cuenta ?? cuenta?.id,
             embedding: vectorEmbedding ? JSON.stringify(vectorEmbedding) : null,
         };
 
@@ -224,6 +236,9 @@ export const MotionRegister = ({
 
                     </div>
 
+                    {preparandoRegistro && <p role="status" className="text-sm">Cargando datos del movimiento…</p>}
+                    {errorRegistro && <p role="alert" className="text-sm text-red-500">{errorRegistro}</p>}
+
                     <div className='flex justify-end gap-1'>
                         <button
                             type="button"
@@ -235,7 +250,7 @@ export const MotionRegister = ({
                         <BotonPrimary
                             type="submit"
                             style="colorido"
-                            disabled={cargandoIA}
+                            disabled={Boolean(cargandoIA || preparandoRegistro || errorRegistro)}
                         >
                             {
                                 cargandoIA ?

@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { SquarePen, Trash } from 'lucide-react'
+import { Plus, SquarePen, Trash } from 'lucide-react'
 import Swal from 'sweetalert2'
 import { columnsCategory } from '../../../constants/categoryOptions'
 import { GenericTabla } from './GenericTabla'
@@ -10,7 +10,8 @@ export const CategoryTabla = ({
     isLoading,
     eliminar,
     setModalEditOpen,
-    setcategorySelect
+    setcategorySelect,
+    registrarMovimiento
 }) => {
 
     const handleEdit = (row) => {
@@ -49,6 +50,13 @@ export const CategoryTabla = ({
     }
 
     const actionsIcon = [
+        {
+            id: 3,
+            icon: Plus,
+            action: registrarMovimiento,
+            variant: 'add',
+            label: 'Registrar movimiento en esta categoría',
+        },
         {
             id: 1,
             icon: SquarePen,

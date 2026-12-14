@@ -1,7 +1,10 @@
 import React, { useState } from 'react'
 
 import { Plus } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useCategoryStore } from '../../store/CategoryStore'
+import { useMotionStore } from '../../store/MotionStore'
+import { motionOptions } from '../../constants/MotionOptions'
 import { useCategoryQuery } from '../../hook/useCategoryQuery'
 import { Spinner } from '../atomo/Spinner'
 import { GridPlantilla } from './plantillas/GridPlantilla'
@@ -16,6 +19,13 @@ export const CategoryTemplate = () => {
     const { categorias, isLoading, eliminar, insertar, actualizar } = useCategoryQuery(category.tipo)
     const [modalAddOpen, setModalAddOpen] = useState(false);
     const [modalEditOpen, setModalEditOpen] = useState(false);
+    const setMotionTipo = useMotionStore(state => state.setMotionTipo);
+    const navigate = useNavigate();
+
+    const registrarMovimiento = ({ id, tipo, descrip, icono }) => {
+        setMotionTipo(motionOptions.find(option => option.tipo === tipo));
+        navigate('/motion', { state: { categoriaInicial: { id, tipo, descrip, icono } } });
+    };
 
     return (
         <>
@@ -51,6 +61,7 @@ export const CategoryTemplate = () => {
                             eliminar={eliminar}
                             setModalEditOpen={setModalEditOpen}
                             setcategorySelect={setCategorySelect}
+                            registrarMovimiento={registrarMovimiento}
                         />
                     </div>
                 }

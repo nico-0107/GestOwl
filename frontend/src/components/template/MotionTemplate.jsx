@@ -1,8 +1,10 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { Clock, CheckCircle2, Wallet, Plus } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useMotionStore } from '../../store/MotionStore';
+import { motionOptions } from '../../constants/MotionOptions';
 import { useCategoryQuery } from '../../hook/useCategoryQuery';
 import { useMotionQuery } from '../../hook/useMotionQuery';
 import { useCuentaQuery } from '../../hook/useCuentaQuery';
@@ -22,7 +24,20 @@ export const MotionTemplate = () => {
     const [modalAddOpen, setModalAddOpen] = useState(false);
     const [modalEditOpen, setModalEditOpen] = useState(false);
 
-    const { motionTipo, setMotionTipo, motionSelect, setMotionSelect } = useMotionStore()
+    const { state } = useLocation();
+    const navigate = useNavigate();
+    const categoriaInicial = state?.categoriaInicial;
+    const { motionTipo: tipoGuardado, setMotionTipo, motionSelect, setMotionSelect } = useMotionStore();
+    const motionTipo = motionOptions.find(option => option.tipo === categoriaInicial?.tipo) ?? tipoGuardado;
+
+    useEffect(() => {
+        if (motionTipo !== tipoGuardado) setMotionTipo(motionTipo);
+    }, [motionTipo, tipoGuardado, setMotionTipo]);
+
+    const cerrarRegistro = () => {
+        setModalAddOpen(false);
+        if (categoriaInicial) navigate('.', { replace: true, state: null });
+    };
     const { categorias, isLoading: isLoadingCategorias, isError: isErrorCategorias } = useCategoryQuery(motionTipo.tipo)
     const {
         motion,
@@ -187,14 +202,16 @@ export const MotionTemplate = () => {
                 }
             />
 
-            {modalAddOpen &&
+            {(modalAddOpen || categoriaInicial) &&
                 <MotionRegister
-                    onClose={() => setModalAddOpen(false)}
+                    onClose={cerrarRegistro}
                     tipo={motionTipo.tipo}
                     accion='Registrar'
                     categorias={categorias}
                     cuenta={cuenta}
                     insertar={insertar}
+                    categoriaInicial={categoriaInicial}
+                    cargandoDatos={isLoadingCategorias || isLoadingCuenta}
                 />
             }
 

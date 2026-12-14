@@ -12,7 +12,7 @@ export const ActionsTabla = ({ actionsIcon, row }) => {
                     icon={item.icon}
                     onAction={() => item.action(row)}
                     variant={item.variant}
-                // Opcional: para diferenciar colores
+                    label={item.label}
                 />
             ))}
         </div>
